@@ -210,7 +210,7 @@
 
       case "hsla":
         var hslColor = HSVtoHSL(hsv);
-        var alpha = options.alpha || Math.random();
+        var alpha = options.alpha == null ? Math.random() : options.alpha;
         return (
           "hsla(" +
           hslColor[0] +
@@ -232,7 +232,7 @@
 
       case "rgba":
         var rgbColor = HSVtoRGB(hsv);
-        var alpha = options.alpha || Math.random();
+        var alpha = options.alpha == null ? Math.random() : options.alpha;
         return "rgba(" + rgbColor.join(", ") + ", " + alpha + ")";
 
       default:

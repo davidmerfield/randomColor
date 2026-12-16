@@ -101,9 +101,9 @@
   };
 
   function pickHue(options) {
-    if (colorRanges.length > 0) {
-      var hueRange = getRealHueRange(options.hue);
+    var hueRange = getHueRange(options.hue);
 
+    if (colorRanges.length > 0 && hueRange[0] !== hueRange[1]) {
       var hue = randomWithin(hueRange);
 
       //Each of colorRanges.length ranges has a length equal approximatelly one step
@@ -122,25 +122,16 @@
         max = (hueRange[0] + (j + 1) * step) % 359;
 
       hueRange = [min, max];
-
-      hue = randomWithin(hueRange);
-
-      if (hue < 0) {
-        hue = 360 + hue;
-      }
-      return hue;
-    } else {
-      var hueRange = getHueRange(options.hue);
-
-      hue = randomWithin(hueRange);
-      // Instead of storing red as two seperate ranges,
-      // we group them, using negative numbers
-      if (hue < 0) {
-        hue = 360 + hue;
-      }
-
-      return hue;
     }
+
+    var selectedHue = randomWithin(hueRange);
+    // Instead of storing red as two seperate ranges,
+    // we group them, using negative numbers
+    if (selectedHue < 0) {
+      selectedHue = 360 + selectedHue;
+    }
+
+    return selectedHue;
   }
 
   function pickSaturation(hue, options) {
@@ -583,28 +574,5 @@
     return total;
   }
 
-  // get The range of given hue when options.count!=0
-  function getRealHueRange(colorHue) {
-    if (!isNaN(colorHue)) {
-      var number = parseInt(colorHue);
-
-      if (number < 360 && number > 0) {
-        return getColorInfo(colorHue).hueRange;
-      }
-    } else if (typeof colorHue === "string") {
-      if (colorDictionary[colorHue]) {
-        var color = colorDictionary[colorHue];
-
-        if (color.hueRange) {
-          return color.hueRange;
-        }
-      } else if (colorHue.match(/^#?([0-9A-F]{3}|[0-9A-F]{6})$/i)) {
-        var hue = HexToHSB(colorHue)[0];
-        return getColorInfo(hue).hueRange;
-      }
-    }
-
-    return [0, 360];
-  }
   return randomColor;
 });

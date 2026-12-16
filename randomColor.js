@@ -32,9 +32,6 @@
   // Populate the color dictionary
   loadColorBounds();
 
-  // check if a range is taken
-  var colorRanges = [];
-
   var randomColor = function (options) {
     options = options || {};
 
@@ -60,35 +57,29 @@
       seed = null;
     }
 
-    var H, S, B;
-
-    // Check if we need to generate multiple colors
     if (options.count !== null && options.count !== undefined) {
-      var totalColors = options.count,
-        colors = [];
-      // Value false at index i means the range i is not taken yet.
+      var colors = [],
+        colorRanges = [];
+
+      // Track the hue ranges used by this palette only.
       for (var i = 0; i < options.count; i++) {
         colorRanges.push(false);
       }
-      options.count = null;
 
-      while (totalColors > colors.length) {
-        var color = randomColor(options);
-
-        if (seed !== null) {
-          options.seed = seed;
-        }
-
-        colors.push(color);
+      while (options.count > colors.length) {
+        colors.push(generateColor(options, colorRanges));
       }
-
-      options.count = totalColors;
-
       return colors;
     }
 
+    return generateColor(options, []);
+  };
+
+  function generateColor(options, colorRanges) {
+    var H, S, B;
+
     // First we pick a hue (H)
-    H = pickHue(options);
+    H = pickHue(options, colorRanges);
 
     // Then use H to determine saturation (S)
     S = pickSaturation(H, options);
@@ -98,9 +89,9 @@
 
     // Then we return the HSB color in the desired format
     return setFormat([H, S, B], options);
-  };
+  }
 
-  function pickHue(options) {
+  function pickHue(options, colorRanges) {
     if (colorRanges.length > 0) {
       var hueRange = getRealHueRange(options.hue);
 
